@@ -6,6 +6,7 @@ import fromStore from '@fleetbase/ember-core/decorators/legacy-from-store';
 
 export default class SocketsIndexController extends BaseController {
     @service modalsManager;
+    @service formSheet;
     @service intl;
     @service notifications;
     @service currentUser;
@@ -111,13 +112,14 @@ export default class SocketsIndexController extends BaseController {
      * @void
      */
     @action listenOnCustomChannel() {
-        this.modalsManager.show('modals/listen-custom-channel', {
+        this.formSheet.show('modals/listen-custom-channel', {
             title: this.intl.t('developers.sockets.index.listen-channel-title'),
             acceptButtonText: this.intl.t('developers.sockets.index.listen-channel-button-text'),
             acceptButtonIcon: 'headphones',
             declineButtonIcon: 'times',
             declineButtonIconPrefix: 'fas',
             channelId: null,
+            sheetWidth: 'sm',
             confirm: (modal) => {
                 modal.startLoading();
                 const channelId = modal.getOption('channelId');

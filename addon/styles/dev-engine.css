@@ -1043,3 +1043,189 @@ body[data-theme='dark'] .developers-activity-icon {
     font-size: 12.5px;
     color: var(--fb-muted);
 }
+
+/* An event's sheet (events/index/view): its facts over the description and the payload. */
+.dev-event-head {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.dev-event-description {
+    margin: 0;
+    font-size: 13px;
+    color: var(--fb-text);
+}
+
+/* Record forms as sheets (<DevFormSheets />): the fields on the sheet's surface, Cancel / accept in its footer. */
+.dev-sheet-form {
+    padding: 16px;
+    color: var(--fb-text);
+}
+
+.dev-sheet-form > .modal-body-container {
+    padding: 0;
+}
+
+/* The webhook form brings its own section padding. */
+.dev-sheet-form:has(> .dev-webhook-form) {
+    padding: 0;
+}
+
+.dev-form-sheet-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.dev-form-hint {
+    font-size: 12px;
+    color: var(--fb-muted);
+}
+
+.dev-form-note {
+    margin: 8px 0;
+    font-size: 13px;
+    color: var(--fb-info);
+}
+
+.dev-webhook-form {
+    color: var(--fb-text);
+}
+
+.dev-webhook-form-section {
+    padding: 16px 20px 0;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.dev-webhook-form-section:last-child {
+    border-bottom: 0;
+}
+
+.dev-link,
+.dev-link-danger {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.dev-link {
+    color: var(--fb-accent);
+}
+
+.dev-link-danger {
+    flex: none;
+    color: var(--fb-danger);
+}
+
+.dev-link:hover,
+.dev-link-danger:hover {
+    text-decoration: underline;
+}
+
+.dev-event-picker {
+    width: 100%;
+    height: 12rem;
+    margin-top: 4px;
+    overflow: hidden;
+    border: 1px solid var(--fb-border);
+    border-radius: var(--fb-radius-control);
+    background: var(--fb-surface);
+    box-shadow: var(--fb-shadow-chrome);
+}
+
+.dev-event-picker-search {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--fb-border);
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    font-size: 13px;
+    line-height: 1rem;
+}
+
+.dev-event-picker-list {
+    height: 10rem;
+    padding-bottom: 8px;
+    overflow-y: auto;
+}
+
+.dev-event-picker-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+    font-size: 13px;
+}
+
+.dev-event-picker-item {
+    display: block;
+    width: 100%;
+    padding: 10px 24px;
+    border: 0;
+    background: none;
+    color: var(--fb-text);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dev-event-picker-item:hover:not(:disabled) {
+    background: var(--fb-subtle);
+}
+
+.dev-event-picker-item:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.dev-selected-events {
+    height: 10rem;
+    margin-bottom: 16px;
+    overflow-y: auto;
+    border: 1px solid var(--fb-border);
+    border-radius: var(--fb-radius-control);
+    background: var(--fb-surface);
+}
+
+.dev-selected-event {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--fb-border);
+    color: var(--fb-text);
+    font-size: 12px;
+}
+
+.dev-selected-event-remove {
+    flex: none;
+    border: 0;
+    background: none;
+    color: var(--fb-muted);
+    cursor: pointer;
+}
+
+.dev-selected-event-remove:hover {
+    color: var(--fb-danger);
+}
+
+.dev-selected-events-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 24px;
+    color: var(--fb-muted);
+    font-size: 13px;
+    text-align: center;
+}

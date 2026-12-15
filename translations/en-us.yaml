@@ -16,6 +16,7 @@ developers:
         event: Event
         export: Export
         failed: Failed
+        format: Format
         id: ID
         key: Key
         mode: Mode
@@ -23,6 +24,7 @@ developers:
         new: New
         password: Password
         result: Result
+        select-format: Select export format...
         source: Source
         status: Status
         succeeded: Succeeded

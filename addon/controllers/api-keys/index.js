@@ -15,6 +15,7 @@ export default class ApiKeysIndexController extends Controller {
     @service currentUser;
     @service intl;
     @service modalsManager;
+    @service formSheet;
     @service notifications;
     @service store;
     @service crud;
@@ -464,13 +465,14 @@ export default class ApiKeysIndexController extends Controller {
      * @void
      */
     @action exportApiKeys() {
-        this.modalsManager.show('modals/export-form', {
+        const formOptions = {
             title: this.intl.t('developers.api-keys.index.export-api'),
             acceptButtonText: this.intl.t('developers.api-keys.index.export-api-accept-button-text'),
             formatOptions: ['csv', 'xlsx', 'xls', 'html', 'pdf'],
+            sheetWidth: 'sm',
             format: 'xlsx',
             setFormat: ({ target }) => {
-                this.modalsManager.setOption('format', target.value || null);
+                this.formSheet.setOption(formOptions, 'format', target.value || null);
             },
             confirm: async (modal) => {
                 modal.startLoading();
@@ -499,7 +501,8 @@ export default class ApiKeysIndexController extends Controller {
                     modal.stopLoading();
                 }
             },
-        });
+        };
+        this.formSheet.show('modals/export-api-keys', formOptions);
     }
 
     /**
