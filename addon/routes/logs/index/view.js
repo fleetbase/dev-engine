@@ -1,7 +1,7 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 
-export default class LogsViewRoute extends Route {
+export default class LogsIndexViewRoute extends Route {
     @service store;
     @service abilities;
     @service notifications;
