@@ -1,4 +1,4 @@
-<div class="developers-dashboard-widget flex h-full flex-col overflow-hidden rounded-md border bg-white shadow-sm dark:bg-gray-800" ...attributes>
+<div class="developers-dashboard-widget flex h-full flex-col overflow-hidden rounded-md border shadow-sm" ...attributes>
     <div class="developers-widget-header">
         <div class="min-w-0">
             <div class="developers-widget-title">{{t "developers.component.widget.dashboard.quick-resources.title"}}</div>
@@ -10,7 +10,7 @@
             <LinkTo @route={{resource.route}} class="developers-resource-link">
                 <span class="developers-activity-icon"><FaIcon @icon={{resource.icon}} /></span>
                 <span class="min-w-0 truncate">{{resource.label}}</span>
-                <FaIcon @icon="arrow-right" class="ml-auto text-[10px] text-gray-400" />
+                <FaIcon @icon="arrow-right" class="ml-auto text-[10px] dev-muted-text" />
             </LinkTo>
         {{/each}}
     </div>

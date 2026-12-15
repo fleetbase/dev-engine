@@ -21,10 +21,10 @@ export default class WidgetEndpointHealthComponent extends Component {
 
     statusClass(item) {
         if (item.failures > 0 || item.success_rate < 95) {
-            return 'text-rose-600 dark:text-rose-300';
+            return 'dev-error-text';
         }
 
-        return 'text-emerald-600 dark:text-emerald-300';
+        return 'dev-ok-text';
     }
 
     @task *load() {

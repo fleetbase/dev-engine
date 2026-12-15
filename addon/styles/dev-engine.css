@@ -38,11 +38,7 @@
 
 .webhook-attempts-date-filter-container > .date-filter-label {
     margin-right: 0.25rem;
-    color: #000;
-}
-
-body[data-theme='dark'] .webhook-attempts-date-filter-container > .date-filter-label {
-    color: #9ca3af;
+    color: var(--fb-muted);
 }
 
 .ui-chart {
@@ -53,8 +49,9 @@ body[data-theme='dark'] .webhook-attempts-date-filter-container > .date-filter-l
 
 .developers-dashboard-widget {
     min-width: 0;
-    border-color: #e5e7eb;
-    background-color: #fff;
+    border-color: var(--fb-border);
+    background-color: var(--fb-surface);
+    color: var(--fb-text);
     animation: developers-widget-fade-up 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
     transition:
         border-color 180ms ease,
@@ -62,13 +59,8 @@ body[data-theme='dark'] .webhook-attempts-date-filter-container > .date-filter-l
 }
 
 .developers-dashboard-widget:hover {
-    border-color: #cbd5e1;
-    box-shadow: 0 10px 28px -22px rgb(15 23 42 / 45%);
-}
-
-body[data-theme='dark'] .developers-dashboard-widget {
-    border-color: #374151;
-    background-color: #1f2937;
+    border-color: color-mix(in srgb, var(--fb-muted) 45%, var(--fb-border));
+    box-shadow: var(--fb-shadow-chrome);
 }
 
 @keyframes developers-widget-fade-up {
@@ -89,27 +81,16 @@ body[data-theme='dark'] .developers-dashboard-widget {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    border-bottom: 1px solid #e5e7eb;
-    background-color: #fff;
+    border-bottom: 1px solid var(--fb-border);
+    background-color: var(--fb-surface);
     padding: 1rem;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
-}
-
-body[data-theme='dark'] .developers-dashboard-page {
-    border-bottom-color: #1f2937;
-    background-color: #111827;
-    box-shadow: 0 1px 2px rgb(2 6 23 / 30%);
 }
 
 .developers-dashboard-title h1 {
-    color: #111827;
+    color: var(--fb-text);
     font-size: 1.05rem;
     font-weight: 800;
     line-height: 1.2;
-}
-
-body[data-theme='dark'] .developers-dashboard-title h1 {
-    color: #f9fafb;
 }
 
 .developers-dashboard-actions {
@@ -126,17 +107,13 @@ body[data-theme='dark'] .developers-dashboard-title h1 {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--fb-border);
     padding: 0.75rem;
-}
-
-body[data-theme='dark'] .developers-widget-header {
-    border-bottom-color: #374151;
 }
 
 .developers-widget-title {
     overflow: hidden;
-    color: #111827;
+    color: var(--fb-text);
     font-size: 0.82rem;
     font-weight: 800;
     line-height: 1.2;
@@ -144,23 +121,14 @@ body[data-theme='dark'] .developers-widget-header {
     white-space: nowrap;
 }
 
-body[data-theme='dark'] .developers-widget-title {
-    color: #f9fafb;
-}
-
 .developers-widget-subtitle,
 .developers-list-subtitle {
     overflow: hidden;
-    color: #6b7280;
+    color: var(--fb-muted);
     font-size: 0.69rem;
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-body[data-theme='dark'] .developers-widget-subtitle,
-body[data-theme='dark'] .developers-list-subtitle {
-    color: #9ca3af;
 }
 
 .developers-widget-icon-button,
@@ -168,40 +136,27 @@ body[data-theme='dark'] .developers-list-subtitle {
     width: 1.75rem;
     height: 1.75rem;
     flex: 0 0 1.75rem;
-    color: #64748b;
+    color: var(--fb-muted);
 }
 
 .developers-widget-icon-button:hover,
 .developers-kpi-icon:hover {
-    color: #111827;
-}
-
-body[data-theme='dark'] .developers-widget-icon-button:hover,
-body[data-theme='dark'] .developers-kpi-icon:hover {
-    color: #f9fafb;
+    color: var(--fb-text);
 }
 
 .developers-kpi-label {
-    color: #6b7280;
+    color: var(--fb-muted);
     font-size: 0.625rem;
     font-weight: 800;
     line-height: 1.15;
     text-transform: uppercase;
 }
 
-body[data-theme='dark'] .developers-kpi-label {
-    color: #9ca3af;
-}
-
 .developers-kpi-value {
-    color: #111827;
+    color: var(--fb-text);
     font-size: 1.45rem;
     font-weight: 800;
     line-height: 1;
-}
-
-body[data-theme='dark'] .developers-kpi-value {
-    color: #f9fafb;
 }
 
 .developers-kpi-delta {
@@ -209,27 +164,27 @@ body[data-theme='dark'] .developers-kpi-value {
 }
 
 .developers-kpi-accent-blue {
-    background-image: linear-gradient(135deg, rgb(37 99 235 / 12%) 0%, rgb(37 99 235 / 0%) 64%);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--fb-info) 12%, transparent) 0%, transparent 64%);
 }
 
 .developers-kpi-accent-rose {
-    background-image: linear-gradient(135deg, rgb(225 29 72 / 12%) 0%, rgb(225 29 72 / 0%) 64%);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--fb-critical) 12%, transparent) 0%, transparent 64%);
 }
 
 .developers-kpi-accent-amber {
-    background-image: linear-gradient(135deg, rgb(245 158 11 / 14%) 0%, rgb(245 158 11 / 0%) 64%);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--fb-warn) 12%, transparent) 0%, transparent 64%);
 }
 
 .developers-kpi-accent-emerald {
-    background-image: linear-gradient(135deg, rgb(16 185 129 / 12%) 0%, rgb(16 185 129 / 0%) 64%);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--fb-ok) 12%, transparent) 0%, transparent 64%);
 }
 
 .developers-kpi-accent-indigo {
-    background-image: linear-gradient(135deg, rgb(79 70 229 / 12%) 0%, rgb(79 70 229 / 0%) 64%);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--fb-mention) 12%, transparent) 0%, transparent 64%);
 }
 
 .developers-kpi-accent-cyan {
-    background-image: linear-gradient(135deg, rgb(6 182 212 / 12%) 0%, rgb(6 182 212 / 0%) 64%);
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--fb-accent) 12%, transparent) 0%, transparent 64%);
 }
 
 .developers-chart-widget {
@@ -286,7 +241,7 @@ body[data-theme='dark'] .developers-kpi-value {
 }
 
 .developers-resource-link {
-    color: #111827;
+    color: var(--fb-text);
     font-size: 0.78rem;
     font-weight: 700;
 }
@@ -300,32 +255,18 @@ body[data-theme='dark'] .developers-kpi-value {
 .developers-list-row:hover,
 .developers-activity-row:hover,
 .developers-resource-link:hover {
-    background-color: #f8fafc;
-}
-
-body[data-theme='dark'] .developers-resource-link {
-    color: #f9fafb;
-}
-
-body[data-theme='dark'] .developers-list-row:hover,
-body[data-theme='dark'] .developers-activity-row:hover,
-body[data-theme='dark'] .developers-resource-link:hover {
-    background-color: #111827;
+    background-color: var(--fb-subtle);
 }
 
 .developers-list-title {
     min-width: 0;
     overflow: hidden;
-    color: #111827;
+    color: var(--fb-text);
     font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.25;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-body[data-theme='dark'] .developers-list-title {
-    color: #f9fafb;
 }
 
 .developers-list-metric {
@@ -343,19 +284,14 @@ body[data-theme='dark'] .developers-list-title {
     align-items: center;
     justify-content: center;
     border-radius: 0.375rem;
-    background-color: #eff6ff;
-    color: #2563eb;
+    background-color: var(--fb-info-subtle);
+    color: var(--fb-info);
     font-size: 0.75rem;
-}
-
-body[data-theme='dark'] .developers-activity-icon {
-    background-color: rgb(37 99 235 / 16%);
-    color: #93c5fd;
 }
 
 .developers-mini-section {
     padding: 0.25rem 0.5rem;
-    color: #64748b;
+    color: var(--fb-muted);
     font-size: 0.62rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -366,7 +302,7 @@ body[data-theme='dark'] .developers-activity-icon {
     min-height: 5rem;
     align-items: center;
     justify-content: center;
-    color: #64748b;
+    color: var(--fb-muted);
     font-size: 0.75rem;
     font-weight: 600;
 }
@@ -1228,4 +1164,46 @@ body[data-theme='dark'] .developers-activity-icon {
     color: var(--fb-muted);
     font-size: 13px;
     text-align: center;
+}
+
+/* Shared bits of the Developers components, in --fb tokens. */
+.dev-text {
+    color: var(--fb-text);
+}
+
+.dev-muted-text {
+    color: var(--fb-muted);
+}
+
+.dev-error-text {
+    color: var(--fb-critical);
+}
+
+.dev-ok-text {
+    color: var(--fb-ok);
+}
+
+.dev-link-active {
+    color: var(--fb-accent);
+}
+
+.dev-surface {
+    background-color: var(--fb-surface);
+}
+
+.dev-subtle {
+    background-color: var(--fb-subtle);
+}
+
+.dev-border {
+    border-color: var(--fb-border);
+}
+
+.dev-border-b {
+    border-bottom: 1px solid var(--fb-border);
+}
+
+/* A grid whose 1px gaps draw the lines between its cells. */
+.dev-grid-lines {
+    background-color: var(--fb-border);
 }
