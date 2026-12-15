@@ -2,7 +2,6 @@ import BaseController from '../../base-controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { scheduleOnce } from '@ember/runloop';
 
 /**
  * A request's details, as a sheet over the request list (H1): its response, the request it answered and the
@@ -12,7 +11,6 @@ export default class LogsIndexViewController extends BaseController {
     @service intl;
     @service hostRouter;
     @service notifications;
-    @service contextBar;
 
     @tracked section = 'response';
 
@@ -59,21 +57,9 @@ export default class LogsIndexViewController extends BaseController {
         return parts.join(' \\\n  ');
     }
 
-    /**
-     * The last crumb names the request rather than "View", and the window stays "Logs". Crumbs reset on every
-     * transition, so this runs after each render of a request.
-     */
+    /** The last crumb names the request rather than "View"; the window stays "Logs". */
     @action nameCrumb() {
-        scheduleOnce('afterRender', this, this.applyCrumb);
-    }
-
-    applyCrumb() {
-        const crumbs = this.contextBar?.defaultCrumbs ?? [];
-        const last = crumbs[crumbs.length - 1];
-        if (!last || !this.model?.public_id) {
-            return;
-        }
-        this.contextBar.setCrumbs([...crumbs.slice(0, -1), { ...last, label: this.model.public_id, tabTitle: this.intl.t('developers.logs.index.title') }]);
+        this.nameDetailsCrumb(this.model?.public_id, this.intl.t('developers.logs.index.title'));
     }
 
     @action showSection(id) {

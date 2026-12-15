@@ -261,6 +261,13 @@ developers:
             title: Channels receiving events from your account
             button-text: Listen on custom channel
         view:
+            console: Socket console
+            clear: Clear
+            states:
+                connecting: Connecting
+                connected: Connected
+                failed: Not connected
+            buffer: Keeps the last 500 events
             socket-connection-error: Socket connection error!
             socket-connected: Socket is connected
             socket-subscribed: Socket subscribed to channel {modelName}

@@ -761,3 +761,172 @@ body[data-theme='dark'] .developers-activity-icon {
     font-size: 12.5px;
     color: var(--fb-muted);
 }
+
+/* ── Socket console (H2): dark in both themes, as a terminal. ───────────────── */
+
+.dev-console {
+    --dev-console-bg: #0f1726;
+    --dev-console-line: #24314a;
+    --dev-console-ink: #e7ecf4;
+    --dev-console-muted: #9aa7bd;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--dev-console-bg);
+    color: var(--dev-console-ink);
+}
+
+.dev-console-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--dev-console-line);
+}
+
+.dev-console-title {
+    font-size: 15px;
+}
+
+.dev-console-spacer {
+    flex: 1;
+}
+
+.dev-console-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--dev-console-muted);
+}
+
+.dev-console-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.dev-console-state.is-connected {
+    color: #86efac;
+}
+
+.dev-console-state.is-connected .dev-console-dot {
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgb(34 197 94 / 25%);
+}
+
+.dev-console-state.is-failed {
+    color: #fca5a5;
+}
+
+.dev-icon-btn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid var(--dev-console-line);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.dev-btn.is-ghost {
+    background: transparent;
+    color: inherit;
+    border-color: var(--dev-console-line);
+}
+
+.dev-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.dev-console-channel {
+    flex: none;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--dev-console-line);
+}
+
+.dev-console-channel-name {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--dev-console-line);
+    background: rgb(255 255 255 / 6%);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dev-console-log {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 8px 0;
+}
+
+.dev-console-event {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 14px;
+}
+
+.dev-console-time {
+    color: #64748b;
+}
+
+.dev-console-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dev-console-name {
+    font-weight: 600;
+    color: #86efac;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.dev-console-event.is-blue .dev-console-name {
+    color: #93c5fd;
+}
+
+.dev-console-event.is-red .dev-console-name {
+    color: #fca5a5;
+}
+
+.dev-console-payload {
+    color: var(--dev-console-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dev-console-waiting {
+    margin: 0;
+    padding: 5px 14px;
+    color: var(--dev-console-muted);
+}
+
+.dev-console-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 14px;
+    border-top: 1px solid var(--dev-console-line);
+    font-size: 12px;
+    color: var(--dev-console-muted);
+}

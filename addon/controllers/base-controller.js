@@ -1,6 +1,7 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import { scheduleOnce } from '@ember/runloop';
 import { getOwner } from '@ember/application';
 import lookupResourceView, { mergeHeaderButtons } from '@fleetbase/ember-ui/utils/resource-view';
 
@@ -11,6 +12,8 @@ export default class BaseController extends Controller {
      * @var {Service}
      */
     @service universe;
+
+    @service contextBar;
 
     /**
      * Transitions to a specified route within the '@fleetbase/fleetops-engine' engine.
@@ -54,5 +57,26 @@ export default class BaseController extends Controller {
      */
     detailsActionButtons(resource, record, buttons = []) {
         return mergeHeaderButtons(lookupResourceView(getOwner(this)), `developers:${resource}:details`, buttons, { resource: record, controller: this }, { withMenu: true });
+    }
+
+    /**
+     * Names a details page in the context bar: its last crumb (the route's, e.g. "View") becomes `label`, and
+     * the window keeps `tabTitle`. Crumbs reset on every transition, so call it after each render
+     * (`{{did-insert}}`, `{{did-update}}` on the record).
+     *
+     * @param {String} label e.g. the record's id
+     * @param {String} tabTitle e.g. "Logs"
+     */
+    nameDetailsCrumb(label, tabTitle) {
+        scheduleOnce('afterRender', this, this.applyDetailsCrumb, label, tabTitle);
+    }
+
+    applyDetailsCrumb(label, tabTitle) {
+        const crumbs = this.contextBar?.defaultCrumbs ?? [];
+        const last = crumbs[crumbs.length - 1];
+        if (!last || !label) {
+            return;
+        }
+        this.contextBar.setCrumbs([...crumbs.slice(0, -1), { ...last, label: String(label), tabTitle }]);
     }
 }
