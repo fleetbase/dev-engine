@@ -416,8 +416,13 @@ export default class ApiKeysIndexController extends Controller {
             acceptButtonHelpText: this.abilities.cannot(formPermission) ? this.intl.t('common.unauthorized') : null,
             user: this.currentUser.user,
             expirationOptions: this.expirationOptions,
+            rollExpirations: ['never', 'in 1 hour', 'in 24 hours', 'in 7 days'].map((value) => ({
+                value,
+                label: this.intl.t(`developers.component.modals.roll-api-key-form.expirations.${value.replace(/\s+/g, '-')}`),
+            })),
+            expiration: 'never',
             setExpiration: ({ target }) => {
-                apiKey.expires_at = target.value || null;
+                apiKey.expires_at = target.value && target.value !== 'never' ? target.value : null;
             },
             viewRequestLogs: this.viewRequestLogs,
             password: null,

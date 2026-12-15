@@ -1,97 +1,49 @@
 <Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}} as |options|>
-    <div class="px-4 mb-10">
-        <div class="flex">
-            <div class="w-1/4">
-                <span class="font-semibold dark:text-gray-100">
-                    {{t "developers.common.key"}}
-                </span>
+    <div class="dev-roll" data-test-roll-key>
+        <div class="dev-roll-key">
+            <span class="dev-mono" title={{@options.apiKey.key}}>{{@options.apiKey.key}}</span>
+            <span class="dev-roll-used">{{t "developers.component.modals.roll-api-key-form.last-used"}} · {{n-a @options.apiKey.lastUsed}}</span>
+            <button type="button" class="dev-link" {{on "click" (fn @options.viewRequestLogs @options.apiKey)}}>
+                {{t "developers.component.modals.roll-api-key-form.view-button-text"}}
+                <FaIcon @icon="arrow-right" @size="xs" />
+            </button>
+        </div>
+
+        <p class="dev-roll-warning" role="note">
+            <FaIcon @icon="triangle-exclamation" @size="xs" />
+            {{t "developers.component.modals.roll-api-key-form.stops-now"}}
+        </p>
+
+        <fieldset class="dev-roll-expiry" disabled={{cannot @options.formPermission}}>
+            <legend>{{t "developers.component.modals.roll-api-key-form.new-key-expires"}}</legend>
+            <div class="dev-seg" role="radiogroup">
+                {{#each @options.rollExpirations as |option|}}
+                    <label class="dev-seg-option">
+                        <input type="radio" name="roll-expiration" value={{option.value}} checked={{eq option.value "never"}} {{on "change" @options.setExpiration}} />
+                        <span>{{option.label}}</span>
+                    </label>
+                {{/each}}
             </div>
-            <div class="w-3/4">
-                <div class="mb-2 dark:text-gray-100">
-                    {{@options.apiKey.key}}
-                </div>
-                <Button
-                    @text={{t "developers.component.modals.roll-api-key-form.view-button-text"}}
-                    @size="xs"
-                    @icon="arrow-right"
-                    @onClick={{fn @options.viewRequestLogs @options.apiKey}}
+        </fieldset>
+
+        <div class="dev-roll-auth">
+            <strong>{{t "developers.component.modals.roll-api-key-form.additional-required"}}</strong>
+            <p>{{t "developers.component.modals.roll-api-key-form.enter-password"}}</p>
+            <div class="input-group">
+                <label>{{t "developers.common.email"}}</label>
+                <Input @type="email" @value={{@options.user.email}} aria-label={{t "developers.component.modals.roll-api-key-form.user-email"}} class="w-full form-input" disabled="true" />
+            </div>
+            <div class="input-group">
+                <label>{{t "developers.common.password"}}</label>
+                <Input
+                    @type="password"
+                    @value={{@options.password}}
+                    aria-label={{t "developers.component.modals.roll-api-key-form.user-password"}}
+                    placeholder={{t "developers.component.modals.roll-api-key-form.user-password-placeholder"}}
+                    class="w-full form-input"
+                    disabled={{cannot @options.formPermission}}
                 />
             </div>
-        </div>
-    </div>
-
-    <div class="px-4 mb-10">
-        <div class="flex">
-            <div class="w-1/4">
-                <span class="font-semibold dark:text-gray-100">
-                    {{t "developers.component.modals.roll-api-key-form.last-used"}}
-                </span>
-            </div>
-            <div class="w-3/4 dark:text-gray-100">
-                {{@options.apiKey.lastUsed}}
-            </div>
-        </div>
-    </div>
-
-    <div class="px-4 mb-10">
-        <div class="flex">
-            <div class="w-1/4">
-                <span class="font-semibold dark:text-gray-100">
-                    {{t "developers.component.modals.roll-api-key-form.expiration"}}
-                </span>
-            </div>
-            <div class="w-3/4">
-                <select
-                    class="w-full mb-2 form-select form-input-sm"
-                    aria-label={{t "developers.component.modals.roll-api-key-form.api-key-expiration-label"}}
-                    disabled={{cannot @options.formPermission}}
-                    {{on "change" @options.setExpiration}}
-                >
-                    <option selected disabled>
-                        {{t "developers.component.modals.roll-api-key-form.select-date"}}
-                    </option>
-                    {{#each @options.expirationOptions as |opt|}}
-                        <option value={{opt}}>
-                            {{opt}}
-                        </option>
-                    {{/each}}
-                </select>
-                <p class="dark:text-gray-100">
-                    {{t "developers.component.modals.roll-api-key-form.key-expires"}}
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <div class="px-5 py-4 border-t border-gray-200 dark:border-gray-800">
-        <div class="mt-2 mb-7">
-            <div class="font-semibold dark:text-gray-100">
-                {{t "developers.component.modals.roll-api-key-form.additional-required"}}
-            </div>
-            <p class="dark:text-white">
-                {{t "developers.component.modals.roll-api-key-form.enter-password"}}
-            </p>
-        </div>
-
-        <div class="input-group">
-            <label>
-                {{t "developers.common.email"}}
-            </label>
-            <Input @type="email" @value={{@options.user.email}} aria-label={{t "developers.component.modals.roll-api-key-form.user-email"}} class="w-full form-input" disabled="true" />
-        </div>
-
-        <div class="input-group">
-            <label>
-                {{t "developers.common.password"}}
-            </label>
-            <Input
-                @type="password"
-                @value={{@options.password}}
-                aria-label={{t "developers.component.modals.roll-api-key-form.user-password"}}
-                placeholder={{t "developers.component.modals.roll-api-key-form.user-password-placeholder"}}
-                class="w-full form-input"
-                disabled={{cannot @options.formPermission}}
-            />
         </div>
     </div>
 </Modal::Default>
