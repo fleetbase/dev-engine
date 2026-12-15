@@ -16,8 +16,10 @@ export default buildRoutes(function () {
         this.route('view', { path: '/:name' });
     });
     this.route('events', function () {
-        this.route('index', { path: '/' });
-        this.route('view', { path: '/:public_id' });
+        // The event opens as a sheet over its list, like a request log, so it nests under the index.
+        this.route('index', { path: '/' }, function () {
+            this.route('view', { path: '/:public_id' });
+        });
     });
     this.route('logs', function () {
         // The request opens as a sheet over its list (H1), so it nests under the index.

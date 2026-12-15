@@ -183,7 +183,7 @@ export default class WebhookAttemptsComponent extends Component {
      * @void
      */
     @action viewWebhookRequestEvent(webhook) {
-        return this.hostRouter.transitionTo('console.developers.events.view', webhook.api_event);
+        return this.hostRouter.transitionTo('console.developers.events.index.view', webhook.api_event);
     }
 
     /**

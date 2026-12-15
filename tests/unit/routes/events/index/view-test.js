@@ -1,11 +1,11 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'dummy/tests/helpers';
 
-module('Unit | Route | events/view', function (hooks) {
+module('Unit | Route | events/index/view', function (hooks) {
     setupTest(hooks);
 
     test('it exists', function (assert) {
-        let route = this.owner.lookup('route:events/view');
+        let route = this.owner.lookup('route:events/index/view');
         assert.ok(route);
     });
 });
