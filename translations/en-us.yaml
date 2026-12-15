@@ -293,6 +293,10 @@ developers:
             button-text: Add new endpoint
         view:
             webhook-deleted-success-message: Webhook endpoint deleted.
+            all-events: All events
+            statuses:
+                enabled: Enabled
+                disabled: Disabled
             disable-webhook-title: Disable a webhook endpoint
             disable-webhook-body: This webhook endpoint may be temporarily disabled so that it will not receive notifications until it is enabled again. Fleetbase will not retry any notifications that are generated while the endpoint is disabled.
             disable-webhook-button-text: Disable webhook endpoint

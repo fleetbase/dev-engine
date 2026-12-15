@@ -16,6 +16,32 @@ export default class WebhooksViewController extends BaseController {
     @service hostRouter;
     @service abilities;
 
+    /** The endpoint's host, which names it in the crumbs and its window. */
+    get host() {
+        try {
+            return new URL(this.model?.url).host;
+        } catch {
+            return this.model?.url ?? '';
+        }
+    }
+
+    get statusTone() {
+        return this.model?.status === 'enabled' ? 'ok' : 'neutral';
+    }
+
+    /** The events it listens to, or none when it listens to all of them. */
+    get eventNames() {
+        return this.model?.is_listening_on_all_events ? [] : (this.model?.events ?? []);
+    }
+
+    @action nameCrumb() {
+        this.nameDetailsCrumb(this.host, this.host);
+    }
+
+    @action back() {
+        return this.hostRouter.transitionTo('console.developers.webhooks.index');
+    }
+
     /**
      * All webhook events
      *

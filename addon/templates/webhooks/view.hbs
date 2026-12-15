@@ -1,17 +1,40 @@
-<Layout::Section::Header @title={{@model.url}} @actionsWrapperClass="space-x-2">
-    {{!-- {{#if @model.isTestMode}}
-        <Button @icon="reply" @text={{t "developers.webhooks.view.send-button-text"}} class="mr-2" />
-    {{/if}} --}}
-    <Layout::Resource::ActionButtons @buttons={{this.actionButtons}} />
-</Layout::Section::Header>
+{{! A webhook endpoint in its window (H2): its URL and status in the bar, its events and facts, then its settings and delivery attempts. }}
+<section class="dev-hook" aria-label={{@model.url}} data-test-webhook {{window-claim}} {{did-insert this.nameCrumb}} {{did-update this.nameCrumb @model.url}}>
+    <header class="dev-hook-head">
+        <button type="button" class="dev-icon-btn" aria-label={{t "developers.common.back"}} title={{t "developers.common.back"}} {{on "click" this.back}}>
+            <FaIcon @icon="chevron-left" @size="xs" />
+        </button>
+        <span class="dev-mono dev-hook-url" title={{@model.url}}>{{@model.url}}</span>
+        <span class="dev-status-pill is-{{this.statusTone}}" data-test-webhook-status>{{t (concat "developers.webhooks.view.statuses." (or @model.status "disabled"))}}</span>
+        <span class="dev-console-spacer"></span>
+        <Layout::Resource::ActionButtons @buttons={{this.actionButtons}} />
+    </header>
 
-<Layout::Section::Body>
-    <div class="h-screen overflow-y-scroll">
-        <div class="space-y-2 mx-auto">
-            <Webhook::Metrics @webhook={{@model}} />
-            <Webhook::Details @webhook={{@model}} @onClickUpdateWebhook={{this.updateWebhookDetails}} @permission="developers update webhook" />
-            <Webhook::Attempts @webhook={{@model}} />
+    <div class="dev-hook-body">
+        <div class="dev-hook-summary">
+            <div class="dev-hook-events">
+                {{#each this.eventNames as |name|}}
+                    <span class="dev-pill">{{name}}</span>
+                {{else}}
+                    <span class="dev-pill">{{t "developers.webhooks.view.all-events"}}</span>
+                {{/each}}
+            </div>
+            <dl class="dev-stats">
+                <div class="dev-stat">
+                    <dt>{{t "developers.common.mode"}}</dt>
+                    <dd>{{smart-humanize (n-a @model.mode)}}</dd>
+                </div>
+                <div class="dev-stat">
+                    <dt>{{t "developers.common.version"}}</dt>
+                    <dd>{{n-a @model.version}}</dd>
+                </div>
+                <div class="dev-stat">
+                    <dt>{{t "developers.component.webhook.metrics.date-created"}}</dt>
+                    <dd>{{n-a @model.createdAt}}</dd>
+                </div>
+            </dl>
         </div>
-        <Spacer @height="200px" />
+        <Webhook::Details @webhook={{@model}} @onClickUpdateWebhook={{this.updateWebhookDetails}} @permission="developers update webhook" />
+        <Webhook::Attempts @webhook={{@model}} />
     </div>
-</Layout::Section::Body>
+</section>
