@@ -1,12 +1,12 @@
 import { module, test } from 'qunit';
 import { setupTest } from 'dummy/tests/helpers';
 
-module('Unit | Controller | webhooks/view', function (hooks) {
+module('Unit | Controller | webhooks/index/view', function (hooks) {
     setupTest(hooks);
 
     // TODO: Replace this with your real tests.
     test('it exists', function (assert) {
-        let controller = this.owner.lookup('controller:webhooks/view');
+        let controller = this.owner.lookup('controller:webhooks/index/view');
         assert.ok(controller);
     });
 });

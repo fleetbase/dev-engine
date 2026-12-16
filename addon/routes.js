@@ -8,8 +8,12 @@ export default buildRoutes(function () {
         this.route('index', { path: '/' });
     });
     this.route('webhooks', function () {
-        this.route('index', { path: '/' });
-        this.route('view', { path: '/:id' });
+        // An endpoint opens as a sheet over the endpoint list (W2), so it nests under the index: its URL stays /webhooks/:id.
+        this.route('index', { path: '/' }, function () {
+            this.route('view', { path: '/:id' });
+        });
+        // The old route name (still used by links built elsewhere, e.g. the developer search) sends on to the sheet.
+        this.route('view', { path: '/open/:id' });
     });
     this.route('sockets', function () {
         this.route('index', { path: '/' });

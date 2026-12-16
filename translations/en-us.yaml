@@ -313,6 +313,50 @@ developers:
             disable-button-text: Disable...
             enable-button-text: Enable...
             delete-button-text: Delete...
+            edit: Edit
+            copy-url: Copy URL
+            url-copied: URL copied.
+            modes:
+                live: Live
+                test: Test
+            all-credentials: All credentials
+            events: Events
+            api-credential: API credential
+            all-events-tip: Every event type is sent here, including new ones as they're added. Pick event types to cut noise.
+            all-credentials-tip: Events from every API key are sent here.
+            deliveries:
+                title: Deliveries
+                inspector: Delivery
+                ok: OK
+                attempt: attempt {attempt}
+                sent: sent {time}
+                any-date: Any date
+                filter-by-date: Filter by date
+                unknown-event: Unknown event
+                load-more: Load more
+                none: No deliveries yet
+                none-hint: Events this endpoint listens to show up here as they're sent.
+                none-filtered: No deliveries match
+                none-filtered-hint: Try another status or date.
+                clear-filters: Clear filters
+                nothing-selected: Pick a delivery
+                nothing-selected-hint: Its request, response and headers show here.
+                http: HTTP
+                response-time: Response time
+                method: Method
+                copy: Copy
+                copied: Copied to the clipboard.
+                resend: Resend
+                resending: Resending…
+                resend-queued: Delivery queued to send again. The new attempt shows here once it's sent.
+                sections:
+                    request: Request
+                    response: Response
+                    headers: Headers
+                hints:
+                    request: The event payload sent to your endpoint
+                    response: What your endpoint answered
+                    headers: Headers sent with the request
     application:
         sidebar:
             title: Developers Console

@@ -1,22 +1,24 @@
-import BaseController from '../base-controller';
-import { inject as controller } from '@ember/controller';
+import BaseController from '../../base-controller';
 import { inject as service } from '@ember/service';
-import { action, computed } from '@ember/object';
-import groupApiEvents from '@fleetbase/ember-core/utils/group-api-events';
-import fromStore from '@fleetbase/ember-core/decorators/legacy-from-store';
-import fetchFrom from '@fleetbase/ember-core/decorators/legacy-fetch-from';
+import { action } from '@ember/object';
+import { tracked } from '@glimmer/tracking';
 
-export default class WebhooksViewController extends BaseController {
-    @controller('webhooks.index') webhooksIndexController;
+/**
+ * A webhook endpoint as a sheet over the endpoint list (W2): its URL, status and scope in the header, its
+ * deliveries on the left and the selected delivery's request, response and headers on the right.
+ */
+export default class WebhooksIndexViewController extends BaseController {
+    @service webhookActions;
     @service modalsManager;
     @service intl;
     @service notifications;
-    @service fetch;
-    @service universe;
     @service hostRouter;
     @service abilities;
 
-    /** The endpoint's host, which names it in the crumbs and its window. */
+    /** Bumped by Reload so the deliveries load again. */
+    @tracked reloadKey = 0;
+
+    /** The endpoint's host, which names it in the crumbs and the sheet. */
     get host() {
         try {
             return new URL(this.model?.url).host;
@@ -25,100 +27,75 @@ export default class WebhooksViewController extends BaseController {
         }
     }
 
-    get statusTone() {
-        return this.model?.status === 'enabled' ? 'ok' : 'neutral';
-    }
-
-    /** The events it listens to, or none when it listens to all of them. */
-    get eventNames() {
-        return this.model?.is_listening_on_all_events ? [] : (this.model?.events ?? []);
-    }
-
-    @action nameCrumb() {
-        this.nameDetailsCrumb(this.host, this.host);
-    }
-
-    @action back() {
-        return this.hostRouter.transitionTo('console.developers.webhooks.index');
-    }
-
     /**
-     * All webhook events
-     *
-     * @memberof WebhooksIndexController
-     * @var {Array}
-     */
-    @fetchFrom('webhook-endpoints/events') webhookEvents;
-
-    /**
-     * All api versions
-     *
-     * @memberof WebhooksIndexController
-     * @var {Array}
-     */
-    @fetchFrom('webhook-endpoints/versions') apiVersions;
-
-    /**
-     * All api credentials.
-     *
-     * @memberof WebhooksIndexController
-     * @var {Array}
-     */
-    @fromStore('api-credential', { limit: -1 }) apiCredentials;
-
-    /**
-     * Group api events by resource
-     *
-     * @var {Object}
-     */
-    @computed('webhookEvents.[]') get groupedApiEvents() {
-        return groupApiEvents(this.webhookEvents);
-    }
-
-    /**
-     * Header buttons. Extensions add to them through `developers:webhook:details`.
+     * Header buttons: Edit, Reload, and Disable / Delete in the ⋯ menu. Extensions add to them through
+     * `developers:webhook:details`.
      *
      * @var {Array}
      */
     get actionButtons() {
         const webhook = this.model;
+        const can = (permission) => this.abilities.can(permission);
         const toggle = webhook?.isEnabled
             ? {
                   id: 'disable',
                   icon: 'ban',
                   text: this.intl.t('developers.webhooks.view.disable-button-text'),
-                  onClick: () => this.disableWebhook(webhook),
+                  fn: () => this.disableWebhook(webhook),
                   permission: 'developers disable webhook',
               }
             : {
                   id: 'enable',
-                  icon: 'ban',
+                  icon: 'circle-check',
                   text: this.intl.t('developers.webhooks.view.enable-button-text'),
-                  onClick: () => this.enableWebhook(webhook),
+                  fn: () => this.enableWebhook(webhook),
                   permission: 'developers enable webhook',
               };
-
-        return this.detailsActionButtons('webhook', webhook, [
-            { id: 'refresh', icon: 'refresh', onClick: this.reload, helpText: this.intl.t('common.reload-data') },
+        const items = [
             toggle,
             {
                 id: 'delete',
-                icon: 'times',
-                iconPrefix: 'fas',
+                icon: 'trash',
                 text: this.intl.t('developers.webhooks.view.delete-button-text'),
-                onClick: () => this.deleteWebhook(webhook),
+                fn: () => this.deleteWebhook(webhook),
                 permission: 'developers delete webhook',
+                class: 'text-danger',
             },
-        ]);
+        ].filter((item) => can(item.permission));
+
+        const buttons = [
+            {
+                id: 'edit',
+                icon: 'pencil',
+                text: this.intl.t('developers.webhooks.view.edit'),
+                onClick: () => this.updateWebhookDetails(webhook),
+                permission: 'developers update webhook',
+            },
+            { id: 'refresh', icon: 'rotate', onClick: this.reload, helpText: this.intl.t('developers.common.reload-data') },
+        ];
+        if (items.length) {
+            buttons.push({ id: 'more', icon: 'ellipsis-h', iconPrefix: 'fas', renderInPlace: true, items });
+        }
+
+        return this.detailsActionButtons('webhook', webhook, buttons);
+    }
+
+    /** The last crumb names the endpoint rather than "View"; the window stays "Webhooks". */
+    @action nameCrumb() {
+        this.nameDetailsCrumb(this.host, this.intl.t('developers.webhooks.index.title'));
+    }
+
+    @action close() {
+        return this.hostRouter.transitionTo('console.developers.webhooks.index');
     }
 
     /**
-     * Toggles dialog to delete webhook
+     * Deletes the endpoint after the confirmation, then closes the sheet.
      *
      * @void
      */
     @action deleteWebhook(webhook) {
-        this.webhooksIndexController.deleteWebhook(webhook, {
+        this.webhookActions.deleteWebhook(webhook, {
             onConfirm: () => {
                 this.notifications.success(this.intl.t('developers.webhooks.view.webhook-deleted-success-message'));
                 return this.hostRouter.transitionTo('console.developers.webhooks.index');
@@ -177,31 +154,36 @@ export default class WebhooksViewController extends BaseController {
     }
 
     /**
-     * Toggles modal to update webhook details
+     * Opens the endpoint's form as a sheet stacked on this one (the form-sheet service).
      *
      * @param {WebhookEndpointModel} webhook
      * @void
      */
     @action updateWebhookDetails(webhook) {
-        this.webhooksIndexController.editWebhook(webhook, {
+        this.webhookActions.editWebhook(webhook, {
             acceptButtonText: this.intl.t('developers.webhooks.view.update-endpoint-button-text'),
-            eventOptions: this.groupedApiEvents,
-            versionOptions: this.apiVersions,
-            apiCredentialOptions: this.apiCredentials,
-            confirm: () => {
-                return webhook.save().then(() => {
+            confirm: async (modal) => {
+                modal.startLoading();
+                try {
+                    await webhook.save();
                     this.notifications.success(this.intl.t('developers.webhooks.view.update-endpoint-success-message'));
-                });
+                } catch (error) {
+                    this.notifications.serverError(error);
+                    modal.stopLoading();
+                }
             },
         });
     }
 
     /**
-     * Reloads the view data.
-     *
-     * @memberof WebhooksViewController
+     * Reloads the endpoint and its deliveries.
      */
-    @action reload() {
-        this.hostRouter.refresh();
+    @action async reload() {
+        this.reloadKey++;
+        try {
+            await this.model?.reload();
+        } catch (error) {
+            this.notifications.serverError(error);
+        }
     }
 }

@@ -1,0 +1,68 @@
+{{! W2: a webhook endpoint as a sheet over the endpoint list — its scope in one line, then its deliveries beside the selected delivery. }}
+<Layout::Resource::Panel
+    @registry="developers:webhook:details"
+    @resource={{@model}}
+    @controller={{this}}
+    @sheetWidth={{1000}}
+    @minResizeWidth="520"
+    @maxResizeWidth="1280"
+    @width="1000px"
+    @headerTitle={{this.host}}
+    @headerComponent={{component "webhook/sheet-header"}}
+    @actionButtons={{this.actionButtons}}
+    @onPressCancel={{this.close}}
+    @headerClass="no-bottom-border"
+    @bodyClass="no-scroll"
+>
+    <div class="dev-hook-sheet" data-test-webhook {{did-insert this.nameCrumb}} {{did-update this.nameCrumb @model.url}}>
+        <dl class="dev-hook-config" data-test-webhook-config>
+            <div>
+                <dt>{{t "developers.webhooks.view.events"}}</dt>
+                <dd>
+                    {{#if @model.is_listening_on_all_events}}
+                        <span class="dev-status-pill is-warn" tabindex="0" data-test-webhook-all-events>
+                            <FaIcon @icon="triangle-exclamation" @size="xs" />
+                            {{t "developers.webhooks.view.all-events"}}
+                            <Attach::Tooltip @class="clean" @animation="scale" @placement="bottom">
+                                <InputInfo @text={{t "developers.webhooks.view.all-events-tip"}} />
+                            </Attach::Tooltip>
+                        </span>
+                    {{else}}
+                        <span class="dev-hook-config-events" title={{@model.eventTypes}}>{{@model.eventTypes}}</span>
+                    {{/if}}
+                </dd>
+            </div>
+            <div>
+                <dt>{{t "developers.webhooks.view.api-credential"}}</dt>
+                <dd>
+                    {{#if @model.receivingFromAllApiCredentials}}
+                        <span class="dev-status-pill is-warn" tabindex="0" data-test-webhook-all-credentials>
+                            <FaIcon @icon="triangle-exclamation" @size="xs" />
+                            {{t "developers.webhooks.view.all-credentials"}}
+                            <Attach::Tooltip @class="clean" @animation="scale" @placement="bottom">
+                                <InputInfo @text={{t "developers.webhooks.view.all-credentials-tip"}} />
+                            </Attach::Tooltip>
+                        </span>
+                    {{else}}
+                        {{or @model.api_credential_name @model.api_credential_uuid}}
+                    {{/if}}
+                </dd>
+            </div>
+            <div>
+                <dt>{{t "developers.common.version"}}</dt>
+                <dd>{{n-a @model.version}}</dd>
+            </div>
+            <div>
+                <dt>{{t "developers.common.created"}}</dt>
+                <dd>{{n-a @model.createdAt}}</dd>
+            </div>
+            {{#if @model.description}}
+                <div class="dev-hook-config-description">
+                    <dt>{{t "developers.common.description"}}</dt>
+                    <dd title={{@model.description}}>{{@model.description}}</dd>
+                </div>
+            {{/if}}
+        </dl>
+        <Webhook::Deliveries @webhook={{@model}} @reloadKey={{this.reloadKey}} />
+    </div>
+</Layout::Resource::Panel>

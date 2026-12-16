@@ -1,0 +1,227 @@
+{{! W2: the endpoint's deliveries as a timeline, beside the selected delivery's request, response and headers. }}
+<div class="dev-deliveries {{if this.isEmpty 'is-empty'}}" data-test-webhook-deliveries {{did-update this.reload @reloadKey}} ...attributes>
+    <section class="dev-deliveries-timeline" aria-label={{t "developers.webhooks.view.deliveries.title"}}>
+        <div class="dev-deliveries-filters">
+            <div class="dev-segmented" role="radiogroup" aria-label={{t "developers.common.status"}}>
+                {{#each this.filters as |filter|}}
+                    <button
+                        type="button"
+                        role="radio"
+                        class="dev-segmented-option {{if filter.active 'is-selected'}}"
+                        aria-checked={{if filter.active "true" "false"}}
+                        data-test-delivery-filter={{or filter.id "all"}}
+                        {{on "click" (fn this.filterByStatus filter.id)}}
+                    >
+                        <span>{{filter.label}}</span>
+                        {{#if filter.count}}
+                            <span class="dev-count">{{filter.count}}</span>
+                        {{/if}}
+                    </button>
+                {{/each}}
+            </div>
+            <span class="dev-console-spacer"></span>
+            <div class="dev-date-filter {{if this.date 'has-value'}}" data-test-delivery-date>
+                <FaIcon @icon="calendar" @size="xs" class="dev-date-filter-icon" />
+                <DatePicker
+                    @value={{this.date}}
+                    @onSelect={{this.filterByDate}}
+                    placeholder={{t "developers.webhooks.view.deliveries.any-date"}}
+                    aria-label={{t "developers.webhooks.view.deliveries.filter-by-date"}}
+                />
+                {{#if this.date}}
+                    <button type="button" class="dev-date-filter-clear" aria-label={{t "developers.common.clear"}} title={{t "developers.common.clear"}} {{on "click" this.clearDate}}>
+                        <FaIcon @icon="times" @size="xs" />
+                    </button>
+                {{/if}}
+            </div>
+        </div>
+
+        {{#if this.isInitialLoad}}
+            <ul class="dev-deliveries-list" aria-busy="true">
+                {{#each (array 1 2 3 4 5) as |n|}}
+                    <li class="dev-delivery is-skeleton" data-skeleton={{n}}>
+                        <span class="dev-delivery-dot"></span>
+                        <span class="dev-delivery-main">
+                            <span class="dev-skeleton-line"></span>
+                            <span class="dev-skeleton-line is-short"></span>
+                        </span>
+                    </li>
+                {{/each}}
+            </ul>
+        {{else if this.logs.length}}
+            <ul class="dev-deliveries-list {{if this.load.isRunning 'is-loading'}}" role="listbox" aria-label={{t "developers.webhooks.view.deliveries.title"}}>
+                {{#each this.rows key="log.id" as |row|}}
+                    <li role="none">
+                        <button
+                            type="button"
+                            role="option"
+                            class="dev-delivery is-{{row.tone}} {{if row.selected 'is-selected'}}"
+                            aria-selected={{if row.selected "true" "false"}}
+                            tabindex={{if row.selected "0" "-1"}}
+                            data-delivery-id={{row.log.id}}
+                            data-test-delivery={{row.log.id}}
+                            {{on "click" (fn this.select row.log)}}
+                            {{on "keydown" this.onTimelineKeydown}}
+                        >
+                            <span class="dev-delivery-dot" aria-hidden="true"></span>
+                            <span class="dev-delivery-main">
+                                <span class="dev-delivery-line">
+                                    <span class="dev-delivery-event">{{or row.event (t "developers.webhooks.view.deliveries.unknown-event")}}</span>
+                                    <span class="dev-delivery-time">{{row.log.createdAtShort}}</span>
+                                </span>
+                                <span class="dev-delivery-facts">
+                                    <span class="dev-delivery-code">{{or row.log.status_code "—"}} {{row.log.reason_phrase}}</span>
+                                    <span>{{t "developers.webhooks.view.deliveries.attempt" attempt=(or row.log.attempt 1)}}</span>
+                                    <span>{{dev-duration row.log.duration}}</span>
+                                </span>
+                            </span>
+                        </button>
+                    </li>
+                {{/each}}
+                {{#if this.hasMore}}
+                    <li class="dev-deliveries-more" role="none">
+                        <button type="button" class="dev-btn is-small" disabled={{this.load.isRunning}} data-test-deliveries-more {{on "click" this.loadMore}}>
+                            {{t "developers.webhooks.view.deliveries.load-more"}}
+                        </button>
+                    </li>
+                {{/if}}
+            </ul>
+        {{else if this.isFiltered}}
+            <EmptyState
+                @compact={{true}}
+                @tone="neutral"
+                @icon="filter"
+                @title={{t "developers.webhooks.view.deliveries.none-filtered"}}
+                @description={{t "developers.webhooks.view.deliveries.none-filtered-hint"}}
+                class="dev-deliveries-empty"
+            >
+                <button type="button" class="dev-btn is-small" {{on "click" this.clearFilters}}>{{t "developers.webhooks.view.deliveries.clear-filters"}}</button>
+            </EmptyState>
+        {{else}}
+            <EmptyState
+                @compact={{true}}
+                @icon="paper-plane"
+                @title={{t "developers.webhooks.view.deliveries.none"}}
+                @description={{t "developers.webhooks.view.deliveries.none-hint"}}
+                class="dev-deliveries-empty"
+                data-test-deliveries-empty
+            />
+        {{/if}}
+    </section>
+
+    <section class="dev-delivery-inspector" aria-label={{t "developers.webhooks.view.deliveries.inspector"}} aria-live="polite" data-test-delivery-inspector>
+        {{#if this.selected}}
+            <header class="dev-inspector-head">
+                <div class="dev-inspector-title">
+                    <strong>{{or this.selectedEvent.name (t "developers.webhooks.view.deliveries.unknown-event")}}</strong>
+                    <span class="dev-status-pill is-{{this.selectedTone}}" data-test-delivery-status>{{or this.selected.status_code "—"}} {{this.selected.reason_phrase}}</span>
+                </div>
+                <p class="dev-log-meta">
+                    {{#if this.selectedEvent.publicId}}
+                        <span class="dev-inspector-id">
+                            <span class="dev-mono">{{this.selectedEvent.publicId}}</span>
+                            <button
+                                type="button"
+                                class="dev-copy-btn"
+                                aria-label={{t "developers.component.webhook.attempts.copy-event-id"}}
+                                title={{t "developers.component.webhook.attempts.copy-event-id"}}
+                                {{on "click" this.copyEventId}}
+                            >
+                                <FaIcon @icon="copy" @size="xs" />
+                            </button>
+                        </span>
+                    {{/if}}
+                    <span>{{t "developers.webhooks.view.deliveries.sent" time=(or this.selected.sentAt this.selected.createdAt)}}</span>
+                </p>
+                {{#if this.selectedFailed}}
+                    {{#if this.canResend}}
+                        <button
+                            type="button"
+                            class="dev-btn is-small dev-inspector-resend"
+                            disabled={{this.resend.isRunning}}
+                            aria-busy={{if this.resend.isRunning "true" "false"}}
+                            data-test-delivery-resend
+                            {{on "click" (perform this.resend this.selected)}}
+                        >
+                            <FaIcon @icon={{if this.resend.isRunning "spinner" "rotate-right"}} @spin={{this.resend.isRunning}} @size="xs" />
+                            {{if this.resend.isRunning (t "developers.webhooks.view.deliveries.resending") (t "developers.webhooks.view.deliveries.resend")}}
+                        </button>
+                    {{/if}}
+                {{/if}}
+            </header>
+
+            <dl class="dev-inspector-strip">
+                <div>
+                    <dt>{{t "developers.webhooks.view.deliveries.http"}}</dt>
+                    <dd>{{or this.selected.status_code "—"}}</dd>
+                    <dd class="dev-inspector-sub">{{this.selected.reason_phrase}}</dd>
+                </div>
+                <div>
+                    <dt>{{t "developers.webhooks.view.deliveries.response-time"}}</dt>
+                    <dd>{{dev-duration this.selected.duration}}</dd>
+                </div>
+                <div>
+                    <dt>{{t "developers.webhooks.view.deliveries.method"}}</dt>
+                    <dd>{{or this.selected.method "POST"}}</dd>
+                </div>
+                <div>
+                    <dt>{{t "developers.common.attempt"}}</dt>
+                    <dd>{{or this.selected.attempt 1}}</dd>
+                </div>
+            </dl>
+
+            <div class="dev-inspector-tabs">
+                <div class="dev-tabs" role="tablist">
+                    {{#each this.sections as |section|}}
+                        <button
+                            type="button"
+                            role="tab"
+                            class="dev-tab"
+                            aria-selected={{if section.active "true" "false"}}
+                            data-test-delivery-section={{section.id}}
+                            {{on "click" (fn this.showSection section.id)}}
+                        >{{section.label}}</button>
+                    {{/each}}
+                </div>
+            </div>
+
+            <div class="dev-inspector-body" role="tabpanel">
+                <div class="dev-inspector-tools">
+                    <span class="dev-inspector-hint">{{t (concat "developers.webhooks.view.deliveries.hints." this.section)}}</span>
+                    <span class="dev-console-spacer"></span>
+                    <button type="button" class="dev-btn is-small" disabled={{not this.sectionText}} data-test-delivery-copy {{on "click" this.copySection}}>
+                        <FaIcon @icon="copy" @size="xs" />
+                        {{t "developers.webhooks.view.deliveries.copy"}}
+                    </button>
+                    {{#if this.selectedEvent.publicId}}
+                        <button type="button" class="dev-btn is-small" data-test-delivery-view-event {{on "click" this.viewEvent}}>
+                            <FaIcon @icon="arrow-up-right-from-square" @size="xs" />
+                            {{t "developers.component.webhook.attempts.view-event"}}
+                        </button>
+                    {{/if}}
+                </div>
+                {{#if (eq this.section "headers")}}
+                    <DevHeaders @headers={{this.selected.headers}} />
+                {{else if (eq this.section "response")}}
+                    <DevCode @value={{this.responseText}} @empty={{t "developers.component.webhook.attempts.no-response-body"}} />
+                {{else}}
+                    <DevCode @value={{this.requestText}} @empty={{t "developers.component.webhook.attempts.no-request-body"}} />
+                {{/if}}
+            </div>
+        {{else if this.isInitialLoad}}
+            <div class="dev-inspector-placeholder" aria-busy="true">
+                <span class="dev-skeleton-line is-short"></span>
+                <span class="dev-skeleton-block"></span>
+            </div>
+        {{else}}
+            <EmptyState
+                @compact={{true}}
+                @tone="neutral"
+                @icon="magnifying-glass"
+                @title={{t "developers.webhooks.view.deliveries.nothing-selected"}}
+                @description={{t "developers.webhooks.view.deliveries.nothing-selected-hint"}}
+                class="dev-deliveries-empty"
+            />
+        {{/if}}
+    </section>
+</div>
