@@ -3,6 +3,7 @@ import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { task } from 'ember-concurrency';
+import { format as formatDate, isValid as isValidDate, isToday, isThisYear } from 'date-fns';
 
 const PAGE_SIZE = 25;
 
@@ -19,6 +20,24 @@ export function deliveryTone(log) {
     }
     const code = Number(log?.status_code);
     return code === 408 || (code >= 400 && code < 500) ? 'warn' : 'critical';
+}
+
+/**
+ * When a delivery went out, as compact as the timeline reads it: the time for today ("17:42:02"), the day and
+ * time this year ("Dec 16, 17:42"), else the date. `full` keeps the seconds and adds the date when not today.
+ */
+export function deliveryTime(value, { full = false } = {}) {
+    const date = value instanceof Date ? value : value ? new Date(value) : null;
+    if (!date || !isValidDate(date)) {
+        return null;
+    }
+    if (isToday(date)) {
+        return formatDate(date, 'HH:mm:ss');
+    }
+    if (full) {
+        return formatDate(date, 'MMM d, yyyy HH:mm:ss');
+    }
+    return formatDate(date, isThisYear(date) ? 'MMM d, HH:mm' : 'MMM d, yyyy');
 }
 
 /** The event a delivery sent: embedded with the log, so read from the loaded relationship without a fetch. */
@@ -92,7 +111,7 @@ export default class WebhookDeliveriesComponent extends Component {
     }
 
     get rows() {
-        return this.logs.map((log) => ({ log, event: deliveryEvent(log)?.event, tone: deliveryTone(log), selected: log.id === this.selectedId }));
+        return this.logs.map((log) => ({ log, event: deliveryEvent(log)?.event, time: deliveryTime(log.created_at), tone: deliveryTone(log), selected: log.id === this.selectedId }));
     }
 
     get hasMore() {
@@ -118,6 +137,10 @@ export default class WebhookDeliveriesComponent extends Component {
     }
 
     // ── The selected delivery ─────────────────────────────────────────────
+
+    get selectedSentAt() {
+        return deliveryTime(this.selected?.sent_at ?? this.selected?.created_at, { full: true });
+    }
 
     get selectedTone() {
         return deliveryTone(this.selected);

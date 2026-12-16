@@ -67,7 +67,7 @@
                             <span class="dev-delivery-main">
                                 <span class="dev-delivery-line">
                                     <span class="dev-delivery-event">{{or row.event (t "developers.webhooks.view.deliveries.unknown-event")}}</span>
-                                    <span class="dev-delivery-time">{{row.log.createdAtShort}}</span>
+                                    <span class="dev-delivery-time" title={{row.log.createdAt}}>{{row.time}}</span>
                                 </span>
                                 <span class="dev-delivery-facts">
                                     <span class="dev-delivery-code">{{or row.log.status_code "—"}} {{row.log.reason_phrase}}</span>
@@ -131,7 +131,7 @@
                             </button>
                         </span>
                     {{/if}}
-                    <span>{{t "developers.webhooks.view.deliveries.sent" time=(or this.selected.sentAt this.selected.createdAt)}}</span>
+                    <span title={{or this.selected.sentAt this.selected.createdAt}}>{{t "developers.webhooks.view.deliveries.sent" time=this.selectedSentAt}}</span>
                 </p>
                 {{#if this.selectedFailed}}
                     {{#if this.canResend}}
