@@ -1,9 +1,8 @@
 import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
-import { action, computed } from '@ember/object';
+import { action } from '@ember/object';
 import { isBlank } from '@ember/utils';
-import { not } from '@ember/object/computed';
 import { timeout } from 'ember-concurrency';
 import { later } from '@ember/runloop';
 import { task } from 'ember-concurrency-decorators';
@@ -20,7 +19,7 @@ export default class ApiKeysIndexController extends Controller {
     @service store;
     @service crud;
     @service fetch;
-    @service theme;
+    @service sandbox;
     @service hostRouter;
     @service universe;
     @service abilities;
@@ -86,15 +85,18 @@ export default class ApiKeysIndexController extends Controller {
      *
      * @memberof ApiKeysIndexController
      */
-    @not('isTestMode') isLiveMode;
+    get isLiveMode() {
+        return !this.isTestMode;
+    }
 
     /**
      * Checks if console environment is in test mode
      *
      * @memberof ApiKeysIndexController
      */
-    @computed('testMode') get isTestMode() {
-        return this.testMode === true;
+    get isTestMode() {
+        // Follows the account menu's switch too, while this page is open.
+        return this.sandbox.isEnabled;
     }
 
     /**
@@ -102,8 +104,8 @@ export default class ApiKeysIndexController extends Controller {
      *
      * @memberof ApiKeysIndexController
      */
-    @computed('currentUser.options.testKey') get testKey() {
-        return this.currentUser.getOption('testKey');
+    get testKey() {
+        return this.sandbox.testKey;
     }
 
     /**
@@ -296,13 +298,9 @@ export default class ApiKeysIndexController extends Controller {
      * @void
      */
     @action toggleTestMode(testMode = false) {
-        this.currentUser.setOption('sandbox', testMode);
+        // The account menu switches test mode the same way (ember-core's sandbox service).
         this.testMode = testMode;
-        this.theme.setEnvironment();
-        this.store.unloadAll();
-        this.hostRouter.refresh().then(() => {
-            this.currentUser.setOption('testKey', this.model?.firstObject?.key);
-        });
+        return this.sandbox.toggle.perform(testMode);
     }
 
     /**
@@ -311,12 +309,7 @@ export default class ApiKeysIndexController extends Controller {
      * @void
      */
     @action toggleTestKey({ target: { value } }) {
-        if (isBlank(value)) {
-            this.currentUser.setOption('testKey', null);
-            return;
-        }
-
-        this.currentUser.setOption('testKey', value);
+        this.sandbox.setTestKey(isBlank(value) || value === 'null' ? null : value);
     }
 
     // Creating and editing keys lives in the api-key-actions service so other engines can open these dialogs too.
