@@ -1,9 +1,8 @@
 import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
-import { action, computed } from '@ember/object';
+import { action } from '@ember/object';
 import { isBlank } from '@ember/utils';
-import { not } from '@ember/object/computed';
 import { timeout } from 'ember-concurrency';
 import { later } from '@ember/runloop';
 import { task } from 'ember-concurrency-decorators';
@@ -15,11 +14,12 @@ export default class ApiKeysIndexController extends Controller {
     @service currentUser;
     @service intl;
     @service modalsManager;
+    @service formSheet;
     @service notifications;
     @service store;
     @service crud;
     @service fetch;
-    @service theme;
+    @service sandbox;
     @service hostRouter;
     @service universe;
     @service abilities;
@@ -85,15 +85,18 @@ export default class ApiKeysIndexController extends Controller {
      *
      * @memberof ApiKeysIndexController
      */
-    @not('isTestMode') isLiveMode;
+    get isLiveMode() {
+        return !this.isTestMode;
+    }
 
     /**
      * Checks if console environment is in test mode
      *
      * @memberof ApiKeysIndexController
      */
-    @computed('testMode') get isTestMode() {
-        return this.testMode === true;
+    get isTestMode() {
+        // Follows the account menu's switch too, while this page is open.
+        return this.sandbox.isEnabled;
     }
 
     /**
@@ -101,8 +104,8 @@ export default class ApiKeysIndexController extends Controller {
      *
      * @memberof ApiKeysIndexController
      */
-    @computed('currentUser.options.testKey') get testKey() {
-        return this.currentUser.getOption('testKey');
+    get testKey() {
+        return this.sandbox.testKey;
     }
 
     /**
@@ -295,13 +298,9 @@ export default class ApiKeysIndexController extends Controller {
      * @void
      */
     @action toggleTestMode(testMode = false) {
-        this.currentUser.setOption('sandbox', testMode);
+        // The account menu switches test mode the same way (ember-core's sandbox service).
         this.testMode = testMode;
-        this.theme.setEnvironment();
-        this.store.unloadAll();
-        this.hostRouter.refresh().then(() => {
-            this.currentUser.setOption('testKey', this.model?.firstObject?.key);
-        });
+        return this.sandbox.toggle.perform(testMode);
     }
 
     /**
@@ -310,12 +309,7 @@ export default class ApiKeysIndexController extends Controller {
      * @void
      */
     @action toggleTestKey({ target: { value } }) {
-        if (isBlank(value)) {
-            this.currentUser.setOption('testKey', null);
-            return;
-        }
-
-        this.currentUser.setOption('testKey', value);
+        this.sandbox.setTestKey(isBlank(value) || value === 'null' ? null : value);
     }
 
     // Creating and editing keys lives in the api-key-actions service so other engines can open these dialogs too.
@@ -416,8 +410,13 @@ export default class ApiKeysIndexController extends Controller {
             acceptButtonHelpText: this.abilities.cannot(formPermission) ? this.intl.t('common.unauthorized') : null,
             user: this.currentUser.user,
             expirationOptions: this.expirationOptions,
+            rollExpirations: ['never', 'in 1 hour', 'in 24 hours', 'in 7 days'].map((value) => ({
+                value,
+                label: this.intl.t(`developers.component.modals.roll-api-key-form.expirations.${value.replace(/\s+/g, '-')}`),
+            })),
+            expiration: 'never',
             setExpiration: ({ target }) => {
-                apiKey.expires_at = target.value || null;
+                apiKey.expires_at = target.value && target.value !== 'never' ? target.value : null;
             },
             viewRequestLogs: this.viewRequestLogs,
             password: null,
@@ -459,13 +458,14 @@ export default class ApiKeysIndexController extends Controller {
      * @void
      */
     @action exportApiKeys() {
-        this.modalsManager.show('modals/export-form', {
+        const formOptions = {
             title: this.intl.t('developers.api-keys.index.export-api'),
             acceptButtonText: this.intl.t('developers.api-keys.index.export-api-accept-button-text'),
             formatOptions: ['csv', 'xlsx', 'xls', 'html', 'pdf'],
+            sheetWidth: 'sm',
             format: 'xlsx',
             setFormat: ({ target }) => {
-                this.modalsManager.setOption('format', target.value || null);
+                this.formSheet.setOption(formOptions, 'format', target.value || null);
             },
             confirm: async (modal) => {
                 modal.startLoading();
@@ -494,7 +494,8 @@ export default class ApiKeysIndexController extends Controller {
                     modal.stopLoading();
                 }
             },
-        });
+        };
+        this.formSheet.show('modals/export-api-keys', formOptions);
     }
 
     /**

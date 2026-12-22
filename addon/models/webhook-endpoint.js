@@ -16,7 +16,7 @@ export default class WebhookEndpointModel extends Model {
     @attr('string') version;
     @attr('string') description;
     @attr('string', { defaultValue: 'test' }) mode;
-    @attr('array', { defaultValue: [] }) events;
+    @attr('array', { defaultValue: () => [] }) events;
     @attr('boolean') is_listening_on_all_events;
     @attr('string', { defaultValue: 'enabled' }) status;
 

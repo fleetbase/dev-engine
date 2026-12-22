@@ -6,6 +6,7 @@ import fromStore from '@fleetbase/ember-core/decorators/legacy-from-store';
 
 export default class SocketsIndexController extends BaseController {
     @service modalsManager;
+    @service formSheet;
     @service intl;
     @service notifications;
     @service currentUser;
@@ -40,13 +41,11 @@ export default class SocketsIndexController extends BaseController {
     @tracked columns = [
         {
             label: '',
-            width: '12%',
+            width: 150,
             sortable: false,
             cellComponent: 'table/cell/link-to',
             linkText: this.intl.t('developers.sockets.index.link-text'),
-            linkClass: 'btn btn-default btn-xs flex flex-row-reverse',
-            linkIcon: 'arrow-right',
-            linkIconClass: 'ml-2',
+            linkClass: 'btn btn-default btn-xs',
             route: 'sockets.view',
             cellClassNames: 'no-underline',
         },
@@ -54,7 +53,6 @@ export default class SocketsIndexController extends BaseController {
             id: 'name',
             label: this.intl.t('developers.sockets.index.channel'),
             valuePath: 'name',
-            width: '88%',
             cellComponent: 'click-to-copy',
         },
     ];
@@ -111,13 +109,14 @@ export default class SocketsIndexController extends BaseController {
      * @void
      */
     @action listenOnCustomChannel() {
-        this.modalsManager.show('modals/listen-custom-channel', {
+        this.formSheet.show('modals/listen-custom-channel', {
             title: this.intl.t('developers.sockets.index.listen-channel-title'),
             acceptButtonText: this.intl.t('developers.sockets.index.listen-channel-button-text'),
             acceptButtonIcon: 'headphones',
             declineButtonIcon: 'times',
             declineButtonIconPrefix: 'fas',
             channelId: null,
+            sheetWidth: 'sm',
             confirm: (modal) => {
                 modal.startLoading();
                 const channelId = modal.getOption('channelId');

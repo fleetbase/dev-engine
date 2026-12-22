@@ -100,33 +100,55 @@ export default class LogsIndexController extends BaseController {
     @computed('apiCredentials.@each.id', 'apiVersions.[]') get columns() {
         return [
             {
-                id: 'description',
+                id: 'created-at',
+                label: this.intl.t('developers.common.time'),
+                valuePath: 'createdAt',
+                filterParam: 'created_at',
+                sortParam: 'created_at',
+                sortable: false,
+                width: 150,
+                filterable: true,
+                filterComponent: 'filter/date',
+            },
+            {
+                id: 'method',
+                label: this.intl.t('developers.logs.index.method'),
+                valuePath: 'method',
+                cellComponent: 'cell/http-method',
+                width: 90,
+                filterable: true,
+                filterComponent: 'filter/multi-option',
+                filterOptions: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+            },
+            {
+                id: 'path',
                 sticky: true,
-                label: this.intl.t('developers.common.description'),
-                valuePath: 'description',
+                label: this.intl.t('developers.logs.index.path'),
+                valuePath: 'path',
+                cellComponent: 'cell/mono',
                 sortable: false,
             },
             {
                 id: 'status',
                 label: this.intl.t('developers.common.status'),
-                valuePath: 'status',
+                valuePath: 'status_code',
+                cellComponent: 'cell/http-status',
+                width: 90,
                 sortable: false,
-                cellComponent: 'table/cell/status',
-                cellClassNames: 'uppercase',
             },
             {
-                id: 'public-id',
-                label: this.intl.t('developers.common.id'),
-                valuePath: 'public_id',
-                cellComponent: 'click-to-copy',
+                id: 'duration',
+                label: this.intl.t('developers.logs.index.duration'),
+                valuePath: 'duration',
+                cellComponent: 'cell/duration',
                 align: 'right',
+                width: 100,
                 sortable: false,
             },
             {
                 id: 'api-credential-name',
-                label: this.intl.t('developers.logs.index.api-credential'),
+                label: this.intl.t('developers.logs.index.key'),
                 valuePath: 'api_credential_name',
-                cellComponent: 'click-to-copy',
                 filterParam: 'key',
                 sortable: false,
                 filterable: true,
@@ -136,31 +158,13 @@ export default class LogsIndexController extends BaseController {
                 filterOptions: this.apiCredentials,
             },
             {
-                id: 'method',
-                label: this.intl.t('developers.logs.index.http-method'),
-                valuePath: 'method',
-                filterable: true,
-                filterComponent: 'filter/multi-option',
-                filterOptions: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-            },
-            {
                 id: 'version',
                 label: this.intl.t('developers.common.version'),
                 valuePath: 'version',
+                width: 110,
                 filterable: true,
                 filterComponent: 'filter/select',
                 filterOptions: this.apiVersions,
-            },
-            {
-                id: 'created-at',
-                label: this.intl.t('developers.common.date'),
-                valuePath: 'createdAt',
-                filterParam: 'created_at',
-                sortParam: 'created_at',
-                sortable: false,
-                align: 'right',
-                filterable: true,
-                filterComponent: 'filter/date',
             },
         ];
     }
@@ -195,7 +199,7 @@ export default class LogsIndexController extends BaseController {
      * @void
      */
     @action onRowClick(log) {
-        return this.hostRouter.transitionTo('console.developers.logs.view', log);
+        return this.hostRouter.transitionTo('console.developers.logs.index.view', log);
     }
 
     /**

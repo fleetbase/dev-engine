@@ -1,0 +1,29 @@
+<Layout::Resource::Panel
+    @registry="developers:event:details"
+    @resource={{@model}}
+    @controller={{this}}
+    @headerTitle={{or @model.event @model.description}}
+    @actionButtons={{this.actionButtons}}
+    @onPressCancel={{this.close}}
+    @bodyClass="no-scroll"
+>
+    <div class="dev-log-sheet" data-test-event-sheet {{did-insert this.nameCrumb}} {{did-update this.nameCrumb @model.id}}>
+        <div class="dev-log-head dev-event-head">
+            <p class="dev-log-meta">
+                <span class="dev-mono">{{@model.public_id}}</span>
+                <span>{{@model.createdAt}}</span>
+                {{#if @model.source}}<span>{{@model.source}}</span>{{/if}}
+                {{#if @model.method}}<span>{{@model.method}}</span>{{/if}}
+            </p>
+        </div>
+
+        <div class="dev-log-body">
+            {{#if @model.description}}
+                <h3 class="dev-section-label">{{t "developers.common.description"}}</h3>
+                <p class="dev-event-description" data-test-event-description>{{@model.description}}</p>
+            {{/if}}
+            <h3 class="dev-section-label">{{t "developers.component.api-event.data.title"}}</h3>
+            <DevCode @value={{@model.data}} @empty={{t "developers.component.api-event.data.no-data"}} />
+        </div>
+    </div>
+</Layout::Resource::Panel>

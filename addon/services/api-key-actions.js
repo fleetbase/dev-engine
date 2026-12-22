@@ -1,10 +1,14 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { action } from '@ember/object';
+import { inject as service } from '@ember/service';
 
 /**
  * API key actions shared by the Developers console and other engines (for example Fleetbase AI).
  */
 export default class ApiKeyActionsService extends ResourceActionService {
+    /** Record forms open as sheets over the page (see the form-sheet service). */
+    @service formSheet;
+
     expirationOptions = ['never', 'immediately', 'in 1 hour', 'in 24 hours', 'in 3 days', 'in 7 days'];
 
     constructor() {
@@ -67,7 +71,7 @@ export default class ApiKeyActionsService extends ResourceActionService {
      */
     @action editApiKey(apiKey, options = {}) {
         const formPermission = 'developers update api-key';
-        this.modalsManager.show('modals/api-key-form', {
+        this.formSheet.show('modals/api-key-form', {
             title: this.intl.t('developers.api-keys.index.edit-api-key-title'),
             acceptButtonIcon: 'save',
             acceptButtonDisabled: this.abilities.cannot(formPermission),
@@ -77,6 +81,8 @@ export default class ApiKeyActionsService extends ResourceActionService {
             testMode: this.currentUser.getOption('sandbox') || false,
             apiKey,
             formPermission,
+            // Cancel puts back what was typed into the record.
+            rollback: () => apiKey.rollbackAttributes(),
             setExpiration: ({ target }) => {
                 apiKey.expires_at = target.value || null;
             },

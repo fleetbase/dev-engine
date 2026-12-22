@@ -1,0 +1,22 @@
+{{! The endpoint sheet's head (W2): a tile, the endpoint's host with its status and mode, its URL once with a copy button, then the sheet's actions. }}
+<div class="dev-sheet-head" data-test-webhook-head ...attributes>
+    <span class="dev-sheet-head-tile" aria-hidden="true">
+        <FaIcon @icon="globe-asia" />
+    </span>
+    <div class="dev-sheet-head-main">
+        <div class="dev-sheet-head-title">
+            <strong data-test-webhook-host>{{this.host}}</strong>
+            <span class="dev-status-pill is-{{this.statusTone}}" data-test-webhook-status>{{t (concat "developers.webhooks.view.statuses." (or @resource.status "disabled"))}}</span>
+            <span class="dev-status-pill {{if @resource.isTestMode 'is-warn' 'is-info'}}" data-test-webhook-mode>{{t
+                    (concat "developers.webhooks.view.modes." (or @resource.mode "live"))
+                }}</span>
+        </div>
+        <div class="dev-sheet-head-meta">
+            <span class="dev-mono dev-sheet-head-url" title={{@resource.url}} data-test-webhook-url>{{@resource.url}}</span>
+            <button type="button" class="dev-copy-btn" aria-label={{t "developers.webhooks.view.copy-url"}} title={{t "developers.webhooks.view.copy-url"}} {{on "click" this.copyUrl}}>
+                <FaIcon @icon="copy" @size="xs" />
+            </button>
+        </div>
+    </div>
+    <Layout::Resource::Panel::HeaderActions @resource={{@resource}} @authSchema={{@authSchema}} @actionButtons={{@actionButtons}} @onPressCancel={{@onPressCancel}} />
+</div>
