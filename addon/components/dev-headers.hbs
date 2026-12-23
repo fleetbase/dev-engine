@@ -1,0 +1,10 @@
+{{#if this.rows.length}}
+    <dl class="dev-headers" ...attributes>
+        {{#each this.rows as |row|}}
+            <dt class="dev-mono">{{row.name}}</dt>
+            <dd class="dev-mono">{{row.value}}</dd>
+        {{/each}}
+    </dl>
+{{else}}
+    <p class="dev-empty-line" ...attributes>—</p>
+{{/if}}

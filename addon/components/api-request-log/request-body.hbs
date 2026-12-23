@@ -8,7 +8,7 @@
         <CodeBlock @code={{or (json-stringify @apiRequest.request_body) ""}} @language="json" class="line-numbers" />
     {{else}}
         <div class="flex items-center justify-center h-24">
-            <span class="text-sm text-gray-400">
+            <span class="text-sm dev-muted-text">
                 {{t "developers.component.api-request-log.request-body.no-request-body" htmlSafe=true method=@apiRequest.method}}
             </span>
         </div>

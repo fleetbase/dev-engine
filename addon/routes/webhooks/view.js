@@ -1,21 +1,15 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 
+/**
+ * The endpoint's old route name: links built elsewhere (the developer search, extensions) still name
+ * `webhooks.view`. It sends on to the endpoint's sheet over the list, whose URL is /webhooks/:id.
+ */
 export default class WebhooksViewRoute extends Route {
-    @service store;
-    @service abilities;
-    @service notifications;
     @service hostRouter;
-    @service intl;
 
-    beforeModel() {
-        if (this.abilities.cannot('developers view webhook')) {
-            this.notifications.warning(this.intl.t('common.unauthorized-access'));
-            return this.hostRouter.transitionTo('console.developers.webhooks.index');
-        }
-    }
-
-    model({ id }) {
-        return this.store.findRecord('webhook-endpoint', id);
+    beforeModel({ to }) {
+        const id = to?.params?.id;
+        return id ? this.hostRouter.replaceWith('console.developers.webhooks.index.view', id) : this.hostRouter.replaceWith('console.developers.webhooks.index');
     }
 }

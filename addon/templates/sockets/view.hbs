@@ -1,55 +1,47 @@
-<Layout::Section::Header @title={{@model.name}} @leftSubheaderClass="flex-1" @actionsWrapperClass="space-x-2">
-    <Layout::Resource::ActionButtons @buttons={{this.actionButtons}} />
-</Layout::Section::Header>
+{{! The socket console in its window (H2): the channel and the connection in its bar, the events newest first under it. }}
+<section
+    class="dev-console"
+    aria-label={{t "developers.sockets.view.console"}}
+    data-test-socket-console
+    {{window-claim}}
+    {{did-insert this.nameCrumb}}
+    {{did-update this.nameCrumb @model.name}}
+>
+    <header class="dev-console-head">
+        <button type="button" class="dev-icon-btn" aria-label={{t "developers.common.back"}} title={{t "developers.common.back"}} {{on "click" this.goBack}}>
+            <FaIcon @icon="chevron-left" @size="xs" />
+        </button>
+        <strong class="dev-console-title">{{t "developers.sockets.view.console"}}</strong>
+        <span class="dev-console-state is-{{this.state}}" role="status" data-test-socket-state>
+            <span class="dev-console-dot" aria-hidden="true"></span>
+            {{t (concat "developers.sockets.view.states." this.state)}}
+        </span>
+        <span class="dev-console-spacer"></span>
+        <Layout::Resource::ActionButtons @buttons={{this.extraButtons}} />
+        <button type="button" class="dev-btn is-ghost" disabled={{eq this.events.length 0}} data-test-socket-clear {{on "click" this.clear}}>{{t "developers.sockets.view.clear"}}</button>
+    </header>
 
-<Layout::Section::Body>
-    <div class="h-screen overflow-y-scroll pb-40">
-        <div class="py-6 max-w-4xl mx-auto">
-            <ContentPanel
-                @titleStatusRight="Channel"
-                @titleStatusRightClass="info-status-badge"
-                @hideStatusDot={{true}}
-                @title={{@model.name}}
-                @open={{true}}
-                @pad={{false}}
-                @panelBodyClass="bg-black p-0i"
-                @wrapperClass="bordered-classic"
-            >
-                <div id="output" class="font-mono rounded-b-md max-h-full p-6 overflow-y-scroll bg-black shadow-inner dark:shadow-none">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="block w-1/2 font-mono font-semibold text-green-300">
-                            {{t "developers.sockets.view.output"}}
-                        </div>
-                        {{#if this.isAwaitingEvents}}
-                            <div class="flex items-center justify-end w-1/2 text-sm text-green-300">
-                                <Spinner @iconClass="green-loader" />
-
-                                <span class="ml-2 font-mono">
-                                    {{t "developers.sockets.view.awaiting-events"}}
-                                </span>
-                            </div>
-                        {{/if}}
-                    </div>
-
-                    <div>
-                        {{#each this.events as |event|}}
-                            <div class="mb-3 text-sm font-mono rounded-lg shadow-sm flex flex-row">
-                                <div class="text-{{event.color}}-300 uppercase text-sm font-mono pr-2 flex-shrink-0">
-                                    [{{event.time}}]:
-                                </div>
-                                <div class="text-{{event.color}}-300 text-sm font-mono whitespace-pre-wrap break-all">{{event.content}}</div>
-                            </div>
-                        {{else}}
-                            <div class="flex items-center mt-6 text-green-300">
-                                <Spinner @iconClass="green-loader" />
-                                <span class="ml-2 font-mono">
-                                    {{t "developers.sockets.view.awaiting-events"}}
-                                </span>
-                            </div>
-                        {{/each}}
-                    </div>
-                </div>
-            </ContentPanel>
-        </div>
+    <div class="dev-console-channel">
+        <span class="dev-mono dev-console-channel-name" title={{@model.name}}>{{@model.name}}</span>
     </div>
-</Layout::Section::Body>
+
+    <div class="dev-console-log dev-mono" role="log" aria-live="polite" aria-label={{t "developers.sockets.view.output"}}>
+        {{#each this.feed as |event|}}
+            <div class="dev-console-event is-{{event.color}}">
+                <span class="dev-console-time">{{event.time}}</span>
+                <span class="dev-console-body">
+                    {{#if event.name}}
+                        <span class="dev-console-name">{{event.name}}</span>
+                        <span class="dev-console-payload" title={{event.content}}>{{event.content}}</span>
+                    {{else}}
+                        <span class="dev-console-name">{{event.content}}</span>
+                    {{/if}}
+                </span>
+            </div>
+        {{else}}
+            <p class="dev-console-waiting">{{t "developers.sockets.view.awaiting-events"}}</p>
+        {{/each}}
+    </div>
+
+    <footer class="dev-console-foot">{{t "developers.sockets.view.buffer"}}</footer>
+</section>

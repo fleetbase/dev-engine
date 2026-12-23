@@ -120,7 +120,7 @@ export default class WebhooksIndexController extends BaseController {
             sortable: false,
             cellComponent: 'table/cell/link-to',
             permission: 'developers view webhook',
-            route: 'webhooks.view',
+            route: 'webhooks.index.view',
             cellClassNames: 'no-underline',
         },
         {
@@ -225,7 +225,7 @@ export default class WebhooksIndexController extends BaseController {
      * @memberof WebhooksIndexController
      */
     @action viewWebhook(webhook) {
-        return this.hostRouter.transitionTo('console.developers.webhooks.view', webhook);
+        return this.hostRouter.transitionTo('console.developers.webhooks.index.view', webhook);
     }
 
     /**

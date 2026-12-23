@@ -1,5 +1,80 @@
 import { Widget, ExtensionComponent } from '@fleetbase/ember-core/contracts';
 
+/*
+ * The console's extensions generator copies this file verbatim into the host app, where the
+ * engine is not loaded yet: it may only import host-available modules (no relative imports).
+ */
+
+/**
+ * The Developers pages, for the canvas shell's dock flyout (registered in `engine:developers` at
+ * console boot, like Fleet-Ops' and Pallet's) and the classic sidebar's navigator (the application
+ * controller), built from the same list so the two cannot drift.
+ *
+ * Each page: [key under `developers.application.sidebar.items`, English fallback, icon, route under
+ * console.developers, permission, ability that shows it].
+ */
+export const DEVELOPERS_PAGES = [
+    ['home', 'Dashboard', 'home', 'home', null, null],
+    ['api-keys', 'API Keys', 'key', 'api-keys', 'developers list api-key', 'developers see api-key'],
+    ['webhooks', 'Webhooks', 'globe-asia', 'webhooks', 'developers list webhook', 'developers see webhook'],
+    ['websockets', 'WebSockets', 'plug', 'sockets', 'developers list socket', 'developers see socket'],
+    ['events', 'Events', 'calendar-day', 'events', 'developers list event', 'developers see event'],
+    ['logs', 'Logs', 'file-lines', 'logs', 'developers list log', 'developers see log'],
+];
+
+/** Registry the dock flyout reads the Developers pages from (`engine:<header item id>`). */
+export const DEVELOPERS_PAGES_REGISTRY = 'engine:developers';
+
+const DEVELOPERS_ROUTE_PREFIX = 'console.developers.';
+
+function translate(t, key, fallback) {
+    if (typeof t !== 'function') {
+        return fallback;
+    }
+    try {
+        const text = t(key);
+        return typeof text === 'string' && text && !text.startsWith('Missing translation') ? text : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+/** The pages as one untitled dock flyout menu panel. */
+export function buildDevelopersPagePanels(t) {
+    return [
+        {
+            title: null,
+            slug: 'developers-pages',
+            icon: 'code',
+            open: true,
+            priority: 0,
+            _isMenuPanel: true,
+            items: DEVELOPERS_PAGES.map(([key, fallback, icon, route, permission], index) => ({
+                id: `developers:${route}`,
+                title: translate(t, `developers.application.sidebar.items.${key}`, fallback),
+                icon,
+                route: `${DEVELOPERS_ROUTE_PREFIX}${route}`,
+                ...(permission ? { permission } : {}),
+                priority: index,
+                section: 'developers-pages',
+                _isPanelItem: true,
+            })),
+        },
+    ];
+}
+
+/** Register the pages for the dock flyout. */
+export function registerDevelopersPages(registryService, t) {
+    if (!registryService || typeof registryService.register !== 'function') {
+        return [];
+    }
+    const panels = buildDevelopersPagePanels(t);
+    for (const panel of panels) {
+        registryService.register(DEVELOPERS_PAGES_REGISTRY, 'menu-panel', panel.slug, panel);
+    }
+    return panels;
+}
+
 export default {
     setupExtension(app, universe) {
         const menuService = universe.getService('menu');
@@ -43,6 +118,10 @@ export default {
                 },
             ],
         });
+
+        // The Developers pages for the canvas dock flyout.
+        const intlService = app?.lookup?.('service:intl');
+        registerDevelopersPages(universe.getService('registry'), (key) => intlService?.t(key));
 
         // Register dashboard and widgets
         const widgets = [

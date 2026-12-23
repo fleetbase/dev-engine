@@ -1,4 +1,4 @@
-<div class="developers-dashboard-widget flex h-full flex-col overflow-hidden rounded-md border bg-white shadow-sm dark:bg-gray-800" ...attributes>
+<div class="developers-dashboard-widget flex h-full flex-col overflow-hidden rounded-md border shadow-sm" ...attributes>
     <div class="developers-widget-header">
         <div class="min-w-0">
             <div class="developers-widget-title">{{t "developers.component.widget.dashboard.endpoint-health.title"}}</div>
@@ -12,7 +12,7 @@
         {{#if this.load.isRunning}}
             <div class="developers-empty-state"><Spinner /></div>
         {{else if this.error}}
-            <div class="developers-empty-state text-rose-500">{{this.error}}</div>
+            <div class="developers-empty-state dev-error-text">{{this.error}}</div>
         {{else if this.items.length}}
             {{#each this.items as |item|}}
                 <div class="developers-list-row">

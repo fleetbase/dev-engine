@@ -1,11 +1,15 @@
 import ResourceActionService from '@fleetbase/ember-core/services/resource-action';
 import { action } from '@ember/object';
+import { inject as service } from '@ember/service';
 import groupApiEvents from '@fleetbase/ember-core/utils/group-api-events';
 
 /**
  * Webhook endpoint actions shared by the Developers console and other engines (for example Fleetbase AI).
  */
 export default class WebhookActionsService extends ResourceActionService {
+    /** Record forms open as sheets over the page (see the form-sheet service). */
+    @service formSheet;
+
     constructor() {
         super(...arguments);
         this.initialize('webhook-endpoint', { permissionPrefix: 'developers', mountPrefix: 'console.developers', registryResource: 'webhook' });
@@ -84,7 +88,7 @@ export default class WebhookActionsService extends ResourceActionService {
         const { webhookEvents, groupedApiEvents, apiVersions, apiCredentials } = await this.loadWebhookOptions();
 
         const formPermission = 'developers update webhook';
-        this.modalsManager.show('modals/webhook-form', {
+        const formOptions = {
             title: this.intl.t('developers.webhooks.index.edit-webhook-endpoint'),
             acceptButtonText: this.intl.t('developers.webhooks.index.edit-webhook-endpoint-button-text'),
             acceptButtonIcon: 'save',
@@ -97,13 +101,17 @@ export default class WebhookActionsService extends ResourceActionService {
             versionOptions: apiVersions,
             apiCredentialOptions: apiCredentials,
             webhook,
+            // Cancel puts back what was typed into the record.
+            rollback: () => webhook.rollbackAttributes(),
             setVersion: ({ target }) => {
                 webhook.version = target.value || null;
             },
             setApiCredential: ({ target }) => {
                 webhook.api_credential_uuid = target.value || null;
             },
-            searchEvents: (query) => {
+            // The search field's keyup event, or the query itself.
+            searchEvents: (input) => {
+                const query = typeof input === 'string' ? input : input?.target?.value;
                 if (typeof query !== 'string') {
                     return;
                 }
@@ -118,7 +126,7 @@ export default class WebhookActionsService extends ResourceActionService {
                         delete filteredEvents[eventResource];
                     }
                 });
-                this.modalsManager.setOption('eventOptions', filteredEvents);
+                this.formSheet.setOption(formOptions, 'eventOptions', filteredEvents);
             },
             addEvent: (event) => {
                 if (webhook.events.includes(event)) {
@@ -153,7 +161,8 @@ export default class WebhookActionsService extends ResourceActionService {
                 }
             },
             ...options,
-        });
+        };
+        this.formSheet.show('modals/webhook-form', formOptions);
     }
 
     /**

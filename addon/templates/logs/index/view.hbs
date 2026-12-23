@@ -1,0 +1,63 @@
+<Layout::Resource::Panel
+    @registry="developers:log:details"
+    @resource={{@model}}
+    @controller={{this}}
+    @headerTitle={{@model.description}}
+    @actionButtons={{this.actionButtons}}
+    @onPressCancel={{this.close}}
+    @bodyClass="no-scroll"
+>
+    <div class="dev-log-sheet" data-test-log-sheet {{did-insert this.nameCrumb}} {{did-update this.nameCrumb @model.id}}>
+        <div class="dev-log-head">
+            <p class="dev-log-meta">
+                <span class="dev-status-pill is-{{this.statusTone}}" data-test-log-status>{{@model.status_code}}</span>
+                <span class="dev-mono">{{@model.public_id}}</span>
+                <span>{{@model.createdAt}}</span>
+                <span>{{dev-duration @model.duration}}</span>
+                {{#if @model.ip_address}}<span>{{@model.ip_address}}</span>{{/if}}
+                {{#if @model.api_credential_name}}<span>{{@model.api_credential_name}}</span>{{/if}}
+                {{#if @model.version}}<span>{{@model.version}}</span>{{/if}}
+            </p>
+            <div class="dev-tabs" role="tablist">
+                {{#each this.sections as |section|}}
+                    <button
+                        type="button"
+                        role="tab"
+                        class="dev-tab"
+                        aria-selected={{if section.active "true" "false"}}
+                        data-test-log-section={{section.id}}
+                        {{on "click" (fn this.showSection section.id)}}
+                    >{{section.label}}</button>
+                {{/each}}
+            </div>
+        </div>
+
+        <div class="dev-log-body" role="tabpanel">
+            {{#if (eq this.section "response")}}
+                {{#if this.isError}}
+                    <div class="dev-log-error">{{or @model.reason_phrase @model.status}}</div>
+                {{/if}}
+                <DevCode @value={{@model.response_body}} @raw={{@model.response_raw_body}} @empty={{t "developers.component.api-request-log.response-body.no-response-body"}} />
+            {{else if (eq this.section "request")}}
+                {{#if @model.query_params}}
+                    <h3 class="dev-section-label">{{t "developers.logs.view.query"}}</h3>
+                    <DevCode @value={{@model.query_params}} />
+                {{/if}}
+                <h3 class="dev-section-label">{{t "developers.logs.view.body"}}</h3>
+                <DevCode @value={{@model.request_body}} @raw={{@model.request_raw_body}} @empty={{t "developers.logs.view.no-body"}} />
+            {{else}}
+                <h3 class="dev-section-label">{{t "developers.logs.view.request-headers"}}</h3>
+                <DevHeaders @headers={{@model.request_headers}} />
+                <h3 class="dev-section-label">{{t "developers.logs.view.response-headers"}}</h3>
+                <DevHeaders @headers={{@model.response_headers}} />
+            {{/if}}
+        </div>
+
+        <div class="dev-sheet-footer">
+            <button type="button" class="dev-btn" data-test-log-curl {{on "click" this.copyCurl}}>
+                <FaIcon @icon="terminal" @size="xs" />
+                {{t "developers.logs.view.copy-curl"}}
+            </button>
+        </div>
+    </div>
+</Layout::Resource::Panel>

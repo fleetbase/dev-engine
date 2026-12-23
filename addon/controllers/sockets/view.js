@@ -14,6 +14,11 @@ export default class SocketsViewController extends BaseController {
      *
      * @var {Array}
      */
+    /** Buttons extensions registered under `developers:socket:details`; the console draws back and clear itself. */
+    get extraButtons() {
+        return this.detailsActionButtons('socket', this.model, []);
+    }
+
     get actionButtons() {
         return this.detailsActionButtons('socket', this.model, [
             { id: 'back', icon: 'long-arrow-left', iconPrefix: 'fas', text: this.intl.t('developers.common.back'), onClick: this.goBack },
@@ -27,12 +32,28 @@ export default class SocketsViewController extends BaseController {
      */
     @tracked events = [];
 
+    /** The connection: connecting, connected (subscribed to the channel) or failed. */
+    @tracked state = 'connecting';
+
+    /** Newest first, as in a console you read from the top. */
+    get feed() {
+        return [...this.events].reverse();
+    }
+
+    @action clear() {
+        this.events = [];
+    }
+
+    @action nameCrumb() {
+        this.nameDetailsCrumb(this.model?.name, this.intl.t('developers.sockets.view.console'));
+    }
+
     /**
      * Date format to use for socket console events.
      *
      * @memberof SocketsViewController
      */
-    consoleDateFormat = 'MMM-dd HH:mm';
+    consoleDateFormat = 'HH:mm:ss';
 
     /**
      * Sends the user back.
@@ -69,9 +90,9 @@ export default class SocketsViewController extends BaseController {
      * @param {String} color tailwind color name
      * @memberof SocketsViewController
      */
-    logEvent(content, color) {
-        // Reassigned rather than mutated so the tracked property invalidates.
-        this.events = [...this.events, { time: format(new Date(), this.consoleDateFormat), content, color }];
+    logEvent(content, color, name = null) {
+        // Reassigned rather than mutated so the tracked property invalidates. The console keeps the last 500.
+        this.events = [...this.events.slice(-499), { time: format(new Date(), this.consoleDateFormat), content, color, name }];
     }
 
     /**
@@ -104,6 +125,7 @@ export default class SocketsViewController extends BaseController {
         (async () => {
             // eslint-disable-next-line no-unused-vars
             for await (let event of socket.listener('error')) {
+                this.state = 'failed';
                 this.logEvent(this.intl.t('developers.sockets.view.socket-connection-error'), 'red');
             }
         })();
@@ -124,6 +146,7 @@ export default class SocketsViewController extends BaseController {
             // eslint-disable-next-line no-unused-vars
             for await (let event of channel.listener('subscribe')) {
                 this.subscriptionFailed = false;
+                this.state = 'connected';
                 this.logEvent(this.intl.t('developers.sockets.view.socket-subscribed', { modelName: model.name }), 'blue');
             }
         })();
@@ -133,6 +156,7 @@ export default class SocketsViewController extends BaseController {
         (async () => {
             for await (let { error } of channel.listener('subscribeFail')) {
                 this.subscriptionFailed = true;
+                this.state = 'failed';
                 this.logEvent(this.describeSubscribeFailure(model.name, error), 'red');
             }
         })();
@@ -149,7 +173,7 @@ export default class SocketsViewController extends BaseController {
         // Listen for channel data
         (async () => {
             for await (let data of channel) {
-                this.logEvent(JSON.stringify(data, undefined, 2), 'green');
+                this.logEvent(JSON.stringify(data?.data ?? data), 'green', data?.event ?? data?.type ?? null);
             }
         })();
 
@@ -158,6 +182,7 @@ export default class SocketsViewController extends BaseController {
             channel.close();
             this.events = [];
             this.subscriptionFailed = false;
+            this.state = 'connecting';
         });
     }
 }

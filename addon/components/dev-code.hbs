@@ -1,0 +1,5 @@
+{{#if this.text}}
+    <pre class="dev-code dev-mono" ...attributes>{{this.text}}</pre>
+{{else}}
+    <p class="dev-empty-line" ...attributes>{{or @empty "—"}}</p>
+{{/if}}
